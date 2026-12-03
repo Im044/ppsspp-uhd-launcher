@@ -13,8 +13,8 @@ from src.iso_scanner import PspGame, extract_zip_isos, launch_game, scan_isos
 from src.presets import BACKENDS, PRESETS
 
 GAME_SOURCES = [
-    ("RomsFun (PSP ISOs)", "https://romsfun.com/roms/playstation-portable/"),
-    ("PPSSPP Homebrew Store", "https://www.ppsspp.org/homebrew/"),
+    ("PPSSPP Homebrew Store", "https://romsfun.com/roms/playstation-portable/"),
+    ("RomsGames (God of War)", "https://www.romsgames.net/playstation-portable-rom-god-of-war-ghost-of-sparta/"),
     ("Internet Archive (PSP)", "https://archive.org/details/softwarelibrary_psp"),
 ]
 
