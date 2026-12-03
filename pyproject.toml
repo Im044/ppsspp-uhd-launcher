@@ -1,0 +1,8 @@
+[project]
+name = "ppsspp-uhd-launcher"
+version = "1.0.0"
+description = "Windows PPSSPP UHD 4K Auto-Tuner & 60/120 FPS ISO Launcher."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "MOHD MUFFASIL", email = "90241859+Im044@users.noreply.github.com" }]
