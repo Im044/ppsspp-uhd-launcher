@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 from src.ini_tuner import apply_ini_settings, apply_preset_to_ini
-from src.iso_scanner import scan_isos
+from src.iso_scanner import extract_zip_isos, scan_isos
 from src.presets import build_graphics_settings
 
 
@@ -50,6 +51,19 @@ class TestIsoScanner(unittest.TestCase):
 
             games = scan_isos(root)
             self.assertEqual([g.title for g in games], ["GodOfWar", "Tekken6"])
+
+    def test_extracts_iso_from_zip_safely(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            zpath = root / "game.zip"
+            with zipfile.ZipFile(zpath, "w") as zf:
+                zf.writestr("nested/Tekken6.iso", b"ISO_DATA")
+                zf.writestr("readme.txt", b"ignore")
+
+            extracted = extract_zip_isos(zpath, root)
+            self.assertEqual(len(extracted), 1)
+            self.assertEqual(extracted[0].name, "Tekken6.iso")
+            self.assertEqual(extracted[0].read_bytes(), b"ISO_DATA")
 
 
 if __name__ == "__main__":

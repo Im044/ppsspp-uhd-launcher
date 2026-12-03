@@ -4,12 +4,19 @@ from __future__ import annotations
 
 import subprocess
 import tkinter as tk
+import webbrowser
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from src.ini_tuner import apply_preset_to_ini, find_ppsspp_executable
-from src.iso_scanner import PspGame, launch_game, scan_isos
+from src.iso_scanner import PspGame, extract_zip_isos, launch_game, scan_isos
 from src.presets import BACKENDS, PRESETS
+
+GAME_SOURCES = [
+    ("RomsFun (PSP ISOs)", "https://romsfun.com/roms/playstation-portable/"),
+    ("PPSSPP Homebrew Store", "https://www.ppsspp.org/homebrew/"),
+    ("Internet Archive (PSP)", "https://archive.org/details/softwarelibrary_psp"),
+]
 
 
 class LauncherApp(tk.Tk):
@@ -64,6 +71,10 @@ class LauncherApp(tk.Tk):
 
         bot = tk.Frame(self, bg="#0b1120", padx=16, pady=12)
         bot.pack(fill="x")
+        tk.Label(bot, text="Download Games:", fg="#94a3b8", bg="#0b1120", font=("Segoe UI", 9, "bold")).pack(side="left")
+        for label, url in GAME_SOURCES:
+            tk.Button(bot, text=label, bg="#1e293b", fg="#38bdf8", command=lambda u=url: webbrowser.open(u)).pack(side="left", padx=4)
+        tk.Button(bot, text="Extract .zip", bg="#334155", fg="#f1f5f9", command=self._extract_zip).pack(side="left", padx=6)
         tk.Button(bot, text="Launch Selected Game (UHD)", bg="#22c55e", fg="#050811", font=("Segoe UI", 10, "bold"), command=self._launch_selected).pack(side="right")
 
     def _browse_folder(self) -> None:
@@ -87,6 +98,17 @@ class LauncherApp(tk.Tk):
 
     def _install_ppsspp(self) -> None:
         subprocess.Popen(["cmd", "/c", "start", "winget", "install", "--id", "PPSSPPTeam.PPSSPP"])
+
+    def _extract_zip(self) -> None:
+        zip_file = filedialog.askopenfilename(title="Select Downloaded PSP .zip", filetypes=[("ZIP archives", "*.zip")])
+        if not zip_file:
+            return
+        extracted = extract_zip_isos(Path(zip_file), Path(self.iso_dir_var.get()))
+        self._refresh_games()
+        if extracted:
+            messagebox.showinfo("Extracted", f"Extracted {len(extracted)} game(s) to {self.iso_dir_var.get()}")
+        else:
+            messagebox.showwarning("No ISO/CSO Found", "No .iso or .cso files were found inside that .zip archive.")
 
     def _launch_selected(self) -> None:
         if not self.exe_path:
